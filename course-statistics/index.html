@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Advantage course statistics</title>
+<style>
+  :root {
+    --ink:        #16181a;
+    --ink-soft:   #4a5158;
+    --rule:       #c3ccd4;
+    --head-bg:    #17364d;
+    --head-ink:   #ffffff;
+    --stripe:     #f2f5f8;
+    --foot-bg:    #e4eaef;
+    --focus:      #b8860b;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  h2.stats-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  .stats-note {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin: 0.25em 0 0.9em;
+  }
+
+  /* Expand / collapse all: shown only when scripting is available. */
+  .stats-controls {
+    display: none;
+    gap: 0.5em;
+    margin: 0 0 0.75em;
+  }
+  .js .stats-controls { display: flex; }
+  .stats-controls button {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.35em 0.8em;
+    border: 1px solid var(--head-bg);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--head-bg);
+    cursor: pointer;
+  }
+  .stats-controls button:hover { background: var(--stripe); }
+  .stats-controls button:focus-visible,
+  summary:focus-visible,
+  .table-scroll:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Scrollable wrapper: focusable so keyboard users can scroll it,
+     and labelled so screen readers announce it as a region. */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 46rem;
+  }
+
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 0 0 0.6em;
+  }
+
+  th, td {
+    border: 1px solid var(--rule);
+    padding: 0.55em 0.75em;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: var(--head-bg);
+    color: var(--head-ink);
+    font-weight: 700;
+    border-color: var(--head-bg);
+  }
+
+  tbody tr:nth-child(even) td,
+  tbody tr:nth-child(even) th {
+    background: var(--stripe);
+  }
+
+  tbody th[scope="row"] {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  tfoot th, tfoot td {
+    background: var(--foot-bg);
+    font-weight: 700;
+    border-top: 2px solid var(--head-bg);
+  }
+
+  /* Numeric columns read better right-aligned. Presentational only. */
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* One collapsible section per certifying body. */
+  details.agency {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    margin: 0 0 0.75em;
+    background: #fff;
+  }
+  details.agency > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25em 1em;
+    padding: 0.65em 0.9em;
+    cursor: pointer;
+    list-style: none;
+    background: var(--foot-bg);
+    border-radius: 4px;
+  }
+  details.agency > summary::-webkit-details-marker { display: none; }
+  details.agency > summary::before {
+    content: "\25B8";            /* right-pointing triangle */
+    display: inline-block;
+    width: 1em;
+    color: var(--head-bg);
+    transition: transform 0.15s ease;
+  }
+  details.agency[open] > summary::before { transform: rotate(90deg); }
+  details.agency[open] > summary {
+    border-bottom: 1px solid var(--rule);
+    border-radius: 4px 4px 0 0;
+  }
+  .agency-name { font-weight: 700; font-size: 1.05rem; }
+  .agency-meta { color: var(--ink-soft); font-size: 0.9rem; }
+  details.agency .table-scroll { padding: 0.75em; }
+  details.agency caption {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;   /* the summary already shows it */
+  }
+
+  .grand-total { margin-top: 1em; }
+
+  @media (max-width: 30rem) {
+    body { font-size: 15px; }
+    th, td { padding: 0.45em 0.55em; }
+  }
+
+  @media (prefers-contrast: more) {
+    th, td, details.agency { border-color: #000; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    details.agency > summary::before { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<h2 class="stats-title">Exam Advantage course statistics</h2>
+<p class="stats-note">
+  33 courses from four certifying bodies. Course sizes are approximate download sizes;
+  install only the exams you need. Select a certifying body to show or hide its courses.
+</p>
+
+<div class="stats-controls">
+  <button type="button" data-action="expand">Expand all</button>
+  <button type="button" data-action="collapse">Collapse all</button>
+</div>
+
+<details class="agency">
+  <summary>
+    <span class="agency-name">CompTIA</span>
+    <span class="agency-meta">1 course &middot; 6,595 topics &middot; 15,009 questions &middot; 51 MB</span>
+  </summary>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="CompTIA courses, scrollable table">
+    <table>
+      <caption>CompTIA courses</caption>
+      <thead>
+        <tr>
+          <th scope="col">Exam</th>
+          <th scope="col">Full name</th>
+          <th scope="col">Level</th>
+          <th scope="col" class="num">Topics</th>
+          <th scope="col" class="num">Questions</th>
+          <th scope="col" class="num">Course size</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">CySA+</th><td>CompTIA Cybersecurity Analyst</td><td>Intermediate</td><td class="num">6,595</td><td class="num">15,009</td><td class="num">51 MB</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="3">CompTIA total</th><td class="num">6,595</td><td class="num">15,009</td><td class="num">51 MB</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</details>
+
+<details class="agency">
+  <summary>
+    <span class="agency-name">ISACA</span>
+    <span class="agency-meta">11 courses &middot; 51,633 topics &middot; 119,895 questions &middot; 435 MB</span>
+  </summary>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="ISACA courses, scrollable table">
+    <table>
+      <caption>ISACA courses</caption>
+      <thead>
+        <tr>
+          <th scope="col">Exam</th>
+          <th scope="col">Full name</th>
+          <th scope="col">Level</th>
+          <th scope="col" class="num">Topics</th>
+          <th scope="col" class="num">Questions</th>
+          <th scope="col" class="num">Course size</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">AAIA</th><td>Advanced in AI Audit</td><td>Expert</td><td class="num">883</td><td class="num">1,758</td><td class="num">7 MB</td></tr>
+        <tr><th scope="row">AAIR</th><td>Advanced in AI Risk Management</td><td>Expert</td><td class="num">1,771</td><td class="num">4,170</td><td class="num">14 MB</td></tr>
+        <tr><th scope="row">AAISM</th><td>Advanced in AI Security Management</td><td>Expert</td><td class="num">1,755</td><td class="num">4,251</td><td class="num">14 MB</td></tr>
+        <tr><th scope="row">CCA</th><td>CMMC Certified Assessor</td><td>Advanced</td><td class="num">6,767</td><td class="num">15,477</td><td class="num">55 MB</td></tr>
+        <tr><th scope="row">CCOA</th><td>Certified Cybersecurity Operations Analyst</td><td>Intermediate</td><td class="num">3,438</td><td class="num">7,875</td><td class="num">31 MB</td></tr>
+        <tr><th scope="row">CCP</th><td>CMMC Certified Professional</td><td>Intermediate</td><td class="num">10,350</td><td class="num">24,168</td><td class="num">84 MB</td></tr>
+        <tr><th scope="row">CDPSE</th><td>Certified Data Privacy Solutions Engineer</td><td>Advanced</td><td class="num">2,807</td><td class="num">6,399</td><td class="num">23 MB</td></tr>
+        <tr><th scope="row">CGEIT</th><td>Certified in the Governance of Enterprise IT</td><td>Expert</td><td class="num">3,367</td><td class="num">7,506</td><td class="num">27 MB</td></tr>
+        <tr><th scope="row">CISA</th><td>Certified Information Systems Auditor</td><td>Advanced</td><td class="num">5,235</td><td class="num">12,351</td><td class="num">41 MB</td></tr>
+        <tr><th scope="row">CISM</th><td>Certified Information Security Manager</td><td>Advanced</td><td class="num">11,458</td><td class="num">26,928</td><td class="num">105 MB</td></tr>
+        <tr><th scope="row">CRISC</th><td>Certified in Risk and Information Systems Control</td><td>Advanced</td><td class="num">3,802</td><td class="num">9,012</td><td class="num">32 MB</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="3">ISACA total</th><td class="num">51,633</td><td class="num">119,895</td><td class="num">435 MB</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</details>
+
+<details class="agency">
+  <summary>
+    <span class="agency-name">ISC2</span>
+    <span class="agency-meta">10 courses &middot; 105,400 topics &middot; 254,319 questions &middot; 853 MB</span>
+  </summary>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="ISC2 courses, scrollable table">
+    <table>
+      <caption>ISC2 courses</caption>
+      <thead>
+        <tr>
+          <th scope="col">Exam</th>
+          <th scope="col">Full name</th>
+          <th scope="col">Level</th>
+          <th scope="col" class="num">Topics</th>
+          <th scope="col" class="num">Questions</th>
+          <th scope="col" class="num">Course size</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">AISC</th><td>AI Security Certification</td><td>Advanced</td><td class="num">18,668</td><td class="num">46,353</td><td class="num">153 MB</td></tr>
+        <tr><th scope="row">CC</th><td>Certified in Cybersecurity</td><td>Entry</td><td class="num">6,706</td><td class="num">17,052</td><td class="num">54 MB</td></tr>
+        <tr><th scope="row">CCSP</th><td>Certified Cloud Security Professional</td><td>Advanced</td><td class="num">8,873</td><td class="num">21,075</td><td class="num">76 MB</td></tr>
+        <tr><th scope="row">CGRC</th><td>Certified in Governance, Risk and Compliance</td><td>Intermediate</td><td class="num">8,777</td><td class="num">22,656</td><td class="num">72 MB</td></tr>
+        <tr><th scope="row">CISSP</th><td>Certified Information Systems Security Professional</td><td>Expert</td><td class="num">14,902</td><td class="num">34,329</td><td class="num">112 MB</td></tr>
+        <tr><th scope="row">CSSLP</th><td>Certified Secure Software Lifecycle Professional</td><td>Advanced</td><td class="num">11,964</td><td class="num">26,769</td><td class="num">93 MB</td></tr>
+        <tr><th scope="row">ISSAP</th><td>Information Systems Security Architecture Professional</td><td>Expert</td><td class="num">9,188</td><td class="num">22,062</td><td class="num">74 MB</td></tr>
+        <tr><th scope="row">ISSEP</th><td>Information Systems Security Engineering Professional</td><td>Expert</td><td class="num">9,024</td><td class="num">22,536</td><td class="num">76 MB</td></tr>
+        <tr><th scope="row">ISSMP</th><td>Information Systems Security Management Professional</td><td>Expert</td><td class="num">7,945</td><td class="num">19,236</td><td class="num">66 MB</td></tr>
+        <tr><th scope="row">SSCP</th><td>Systems Security Certified Practitioner</td><td>Intermediate</td><td class="num">9,353</td><td class="num">22,251</td><td class="num">76 MB</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="3">ISC2 total</th><td class="num">105,400</td><td class="num">254,319</td><td class="num">853 MB</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</details>
+
+<details class="agency">
+  <summary>
+    <span class="agency-name">PECB</span>
+    <span class="agency-meta">11 courses &middot; 44,985 topics &middot; 108,384 questions &middot; 394 MB</span>
+  </summary>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="PECB courses, scrollable table">
+    <table>
+      <caption>PECB courses</caption>
+      <thead>
+        <tr>
+          <th scope="col">Exam</th>
+          <th scope="col">Full name</th>
+          <th scope="col">Level</th>
+          <th scope="col" class="num">Topics</th>
+          <th scope="col" class="num">Questions</th>
+          <th scope="col" class="num">Course size</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">ISO 22301 F</th><td>PECB Certified ISO 22301 Foundation</td><td>Entry</td><td class="num">1,100</td><td class="num">2,592</td><td class="num">10 MB</td></tr>
+        <tr><th scope="row">ISO 22301 LA</th><td>PECB Certified ISO 22301 Lead Auditor</td><td>Advanced</td><td class="num">4,682</td><td class="num">11,214</td><td class="num">41 MB</td></tr>
+        <tr><th scope="row">ISO 22301 LI</th><td>PECB Certified ISO 22301 Lead Implementer</td><td>Advanced</td><td class="num">4,720</td><td class="num">11,412</td><td class="num">43 MB</td></tr>
+        <tr><th scope="row">ISO/IEC 27001 F</th><td>PECB Certified ISO/IEC 27001 Foundation</td><td>Entry</td><td class="num">1,972</td><td class="num">4,662</td><td class="num">17 MB</td></tr>
+        <tr><th scope="row">ISO/IEC 27001 LA</th><td>PECB Certified ISO/IEC 27001 Lead Auditor</td><td>Advanced</td><td class="num">6,569</td><td class="num">15,813</td><td class="num">57 MB</td></tr>
+        <tr><th scope="row">ISO/IEC 27001 LI</th><td>PECB Certified ISO/IEC 27001 Lead Implementer</td><td>Advanced</td><td class="num">5,325</td><td class="num">12,771</td><td class="num">46 MB</td></tr>
+        <tr><th scope="row">ISO/IEC 27701 LA</th><td>PECB Certified ISO/IEC 27701 Lead Auditor</td><td>Advanced</td><td class="num">6,582</td><td class="num">16,230</td><td class="num">57 MB</td></tr>
+        <tr><th scope="row">ISO/IEC 27701 LI</th><td>PECB Certified ISO/IEC 27701 Lead Implementer</td><td>Advanced</td><td class="num">2,890</td><td class="num">6,960</td><td class="num">25 MB</td></tr>
+        <tr><th scope="row">ISO/IEC 42001 F</th><td>PECB Certified ISO/IEC 42001 Foundation</td><td>Entry</td><td class="num">1,606</td><td class="num">3,744</td><td class="num">14 MB</td></tr>
+        <tr><th scope="row">ISO/IEC 42001 LA</th><td>PECB Certified ISO/IEC 42001 Lead Auditor</td><td>Advanced</td><td class="num">4,755</td><td class="num">11,544</td><td class="num">42 MB</td></tr>
+        <tr><th scope="row">ISO/IEC 42001 LI</th><td>PECB Certified ISO/IEC 42001 Lead Implementer</td><td>Advanced</td><td class="num">4,784</td><td class="num">11,442</td><td class="num">42 MB</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="3">PECB total</th><td class="num">44,985</td><td class="num">108,384</td><td class="num">394 MB</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</details>
+
+<div class="table-scroll grand-total" tabindex="0" role="region" aria-label="Exam Advantage totals by certifying body, scrollable table">
+  <table>
+    <caption>All certifying bodies</caption>
+    <thead>
+      <tr>
+        <th scope="col">Certifying body</th>
+        <th scope="col" class="num">Courses</th>
+        <th scope="col" class="num">Topics</th>
+        <th scope="col" class="num">Questions</th>
+        <th scope="col" class="num">Course size</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">CompTIA</th><td class="num">1</td><td class="num">6,595</td><td class="num">15,009</td><td class="num">51 MB</td></tr>
+      <tr><th scope="row">ISACA</th><td class="num">11</td><td class="num">51,633</td><td class="num">119,895</td><td class="num">435 MB</td></tr>
+      <tr><th scope="row">ISC2</th><td class="num">10</td><td class="num">105,400</td><td class="num">254,319</td><td class="num">853 MB</td></tr>
+      <tr><th scope="row">PECB</th><td class="num">11</td><td class="num">44,985</td><td class="num">108,384</td><td class="num">394 MB</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><th scope="row">All 33 courses</th><td class="num">33</td><td class="num">208,613</td><td class="num">497,607</td><td class="num">1,733 MB</td></tr>
+    </tfoot>
+  </table>
+</div>
+
+<script>
+  // Expand / collapse all. Without scripting the buttons stay hidden and each
+  // section still opens and closes on its own (native <details>).
+  (function () {
+    document.documentElement.className += ' js';
+    var sections = document.querySelectorAll('details.agency');
+    document.querySelectorAll('.stats-controls button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('data-action') === 'expand';
+        sections.forEach(function (d) { d.open = open; });
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
