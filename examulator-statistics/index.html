@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examulator question pool statistics</title>
+<style>
+  :root {
+    --ink:        #16181a;
+    --ink-soft:   #4a5158;
+    --rule:       #c3ccd4;
+    --head-bg:    #17364d;
+    --head-ink:   #ffffff;
+    --stripe:     #f2f5f8;
+    --foot-bg:    #e4eaef;
+    --focus:      #b8860b;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  h2.stats-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  .stats-note {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin: 0.25em 0 0.9em;
+  }
+
+  /* Expand / collapse all: shown only when scripting is available. */
+  .stats-controls {
+    display: none;
+    gap: 0.5em;
+    margin: 0 0 0.75em;
+  }
+  .js .stats-controls { display: flex; }
+  .stats-controls button {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.35em 0.8em;
+    border: 1px solid var(--head-bg);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--head-bg);
+    cursor: pointer;
+  }
+  .stats-controls button:hover { background: var(--stripe); }
+  .stats-controls button:focus-visible,
+  summary:focus-visible,
+  .table-scroll:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Scrollable wrapper: focusable so keyboard users can scroll it,
+     and labelled so screen readers announce it as a region. */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 56rem;
+  }
+
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 0 0 0.6em;
+  }
+
+  th, td {
+    border: 1px solid var(--rule);
+    padding: 0.55em 0.75em;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: var(--head-bg);
+    color: var(--head-ink);
+    font-weight: 700;
+    border-color: #3b5a72;
+    vertical-align: bottom;
+  }
+  thead th.gen { text-align: center; }
+
+  tbody tr:nth-child(even) td,
+  tbody tr:nth-child(even) th {
+    background: var(--stripe);
+  }
+
+  tbody th[scope="row"] {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  tfoot th, tfoot td {
+    background: var(--foot-bg);
+    font-weight: 700;
+    border-top: 2px solid var(--head-bg);
+  }
+
+  /* Numeric columns read better right-aligned. Presentational only. */
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .na { color: var(--ink-soft); }
+
+  /* One collapsible section per certifying body. */
+  details.agency {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    margin: 0 0 0.75em;
+    background: #fff;
+  }
+  details.agency > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25em 1em;
+    padding: 0.65em 0.9em;
+    cursor: pointer;
+    list-style: none;
+    background: var(--foot-bg);
+    border-radius: 4px;
+  }
+  details.agency > summary::-webkit-details-marker { display: none; }
+  details.agency > summary::before {
+    content: "\25B8";            /* right-pointing triangle */
+    display: inline-block;
+    width: 1em;
+    color: var(--head-bg);
+    transition: transform 0.15s ease;
+  }
+  details.agency[open] > summary::before { transform: rotate(90deg); }
+  details.agency[open] > summary {
+    border-bottom: 1px solid var(--rule);
+    border-radius: 4px 4px 0 0;
+  }
+  .agency-name { font-weight: 700; font-size: 1.05rem; }
+  .agency-meta { color: var(--ink-soft); font-size: 0.9rem; }
+  details.agency .table-scroll { padding: 0.75em; }
+  details.agency caption {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;   /* the summary already shows it */
+  }
+
+  .grand-total { margin-top: 1em; }
+  .grand-total table { min-width: 44rem; }
+
+  @media (max-width: 30rem) {
+    body { font-size: 15px; }
+    th, td { padding: 0.45em 0.55em; }
+  }
+
+  @media (prefers-contrast: more) {
+    th, td, details.agency { border-color: #000; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    details.agency > summary::before { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<h2 class="stats-title">Examulator question pool statistics</h2>
+<p class="stats-note">
+  20 exams from two certifying bodies, as published. Questions are scored; beta questions are unscored, as on the real exam. Gen 3 questions also explain every answer
+  choice and give a key reference. Pool size is what one exam takes on your device; install only the exams you need.
+  Select a certifying body to show or hide its exams.
+</p>
+
+<div class="stats-controls">
+  <button type="button" data-action="expand">Expand all</button>
+  <button type="button" data-action="collapse">Collapse all</button>
+</div>
+
+<details class="agency">
+  <summary>
+    <span class="agency-name">ISACA</span>
+    <span class="agency-meta">9 exams &middot; 2,221,410 Gen 2 questions &middot; 2,222,430 Gen 3 questions</span>
+  </summary>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="ISACA question pools, scrollable table">
+    <table>
+      <caption>ISACA question pools</caption>
+      <thead>
+        <tr>
+          <th scope="col" rowspan="2">Exam</th>
+          <th scope="col" rowspan="2">Full name</th>
+          <th scope="col" rowspan="2">Edition</th>
+          <th scope="col" rowspan="2">Level</th>
+          <th scope="colgroup" colspan="3" class="gen">Examulator (Gen 2)</th>
+          <th scope="colgroup" colspan="3" class="gen">Examulator&sup3; (Gen 3)</th>
+        </tr>
+        <tr>
+          <th scope="col" class="num">Questions</th>
+          <th scope="col" class="num">Beta</th>
+          <th scope="col" class="num">Pool size</th>
+          <th scope="col" class="num">Questions</th>
+          <th scope="col" class="num">Beta</th>
+          <th scope="col" class="num">Pool size</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">AAIA</th><td>Advanced In AI Audit</td><td>2026</td><td>Expert</td><td class="num">200,505</td><td class="num">10,082</td><td class="num">143 MB</td><td class="num">200,622</td><td class="num">10,082</td><td class="num">145 MB</td></tr>
+        <tr><th scope="row">AAIR</th><td>Advanced In AI Risk </td><td>2025</td><td>Expert</td><td class="num">250,299</td><td class="num">12,735</td><td class="num">177 MB</td><td class="num">250,459</td><td class="num">12,735</td><td class="num">180 MB</td></tr>
+        <tr><th scope="row">AAISM</th><td>Advanced In AI Security Management</td><td>2026</td><td>Expert</td><td class="num">250,625</td><td class="num">13,475</td><td class="num">177 MB</td><td class="num">250,760</td><td class="num">13,475</td><td class="num">181 MB</td></tr>
+        <tr><th scope="row">CCOA</th><td>Certified Cybersecurity Operations Analyst</td><td>2026</td><td>Intermediate</td><td class="num">251,341</td><td class="num">12,141</td><td class="num">178 MB</td><td class="num">251,506</td><td class="num">12,142</td><td class="num">183 MB</td></tr>
+        <tr><th scope="row">CDPSE</th><td>Certified Data Privacy Solutions Engineer</td><td>2025</td><td>Advanced</td><td class="num">251,070</td><td class="num">13,751</td><td class="num">181 MB</td><td class="num">251,096</td><td class="num">13,751</td><td class="num">185 MB</td></tr>
+        <tr><th scope="row">CGEIT</th><td>Certified in Governance of Enterprise IT</td><td>2020</td><td>Expert</td><td class="num">250,510</td><td class="num">14,599</td><td class="num">173 MB</td><td class="num">250,452</td><td class="num">14,599</td><td class="num">177 MB</td></tr>
+        <tr><th scope="row">CISA</th><td>Certified Information Systems Auditor</td><td>2024</td><td>Advanced</td><td class="num">251,433</td><td class="num">20,635</td><td class="num">180 MB</td><td class="num">251,577</td><td class="num">20,635</td><td class="num">183 MB</td></tr>
+        <tr><th scope="row">CISM</th><td>Certified Information Systems Manager</td><td>2026</td><td>Advanced</td><td class="num">264,713</td><td class="num">27,893</td><td class="num">196 MB</td><td class="num">264,897</td><td class="num">27,893</td><td class="num">199 MB</td></tr>
+        <tr><th scope="row">CRISC</th><td>Certified In Risk and Information Systems Control</td><td>2025</td><td>Advanced</td><td class="num">250,914</td><td class="num">33,060</td><td class="num">193 MB</td><td class="num">251,061</td><td class="num">33,060</td><td class="num">197 MB</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="4">ISACA total</th><td class="num">2,221,410</td><td class="num">158,371</td><td class="num">1,598 MB</td><td class="num">2,222,430</td><td class="num">158,372</td><td class="num">1,629 MB</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</details>
+
+<details class="agency">
+  <summary>
+    <span class="agency-name">ISC2</span>
+    <span class="agency-meta">11 exams &middot; 3,238,680 Gen 2 questions &middot; 2,727,658 Gen 3 questions</span>
+  </summary>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="ISC2 question pools, scrollable table">
+    <table>
+      <caption>ISC2 question pools</caption>
+      <thead>
+        <tr>
+          <th scope="col" rowspan="2">Exam</th>
+          <th scope="col" rowspan="2">Full name</th>
+          <th scope="col" rowspan="2">Edition</th>
+          <th scope="col" rowspan="2">Level</th>
+          <th scope="colgroup" colspan="3" class="gen">Examulator (Gen 2)</th>
+          <th scope="colgroup" colspan="3" class="gen">Examulator&sup3; (Gen 3)</th>
+        </tr>
+        <tr>
+          <th scope="col" class="num">Questions</th>
+          <th scope="col" class="num">Beta</th>
+          <th scope="col" class="num">Pool size</th>
+          <th scope="col" class="num">Questions</th>
+          <th scope="col" class="num">Beta</th>
+          <th scope="col" class="num">Pool size</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">AISC</th><td>ISC2 AI Security Certification</td><td>2026</td><td>Advanced</td><td class="num">260,718</td><td class="num">86,583</td><td class="num">261 MB</td><td class="num">260,999</td><td class="num">86,583</td><td class="num">265 MB</td></tr>
+        <tr><th scope="row">CC</th><td>Certified in Cybersecurity</td><td>2026</td><td>Entry</td><td class="num">275,064</td><td class="num">2,500</td><td class="num">156 MB</td><td class="num">246,535</td><td class="num">39,281</td><td class="num">203 MB</td></tr>
+        <tr><th scope="row">CCSP</th><td>Certified Cloud Security Professional</td><td>2026</td><td>Advanced</td><td class="num">384,314</td><td class="num">2,500</td><td class="num">235 MB</td><td class="num">246,315</td><td class="num">34,892</td><td class="num">216 MB</td></tr>
+        <tr><th scope="row">CGRC</th><td>Governance, Risk and Compliance Certification</td><td>2024</td><td>Intermediate</td><td class="num">127,648</td><td class="num">2,500</td><td class="num">77 MB</td><td class="num">248,658</td><td class="num">38,526</td><td class="num">210 MB</td></tr>
+        <tr><th scope="row">CISSP</th><td>Certified Information Systems Security Professional</td><td>2024</td><td>Expert</td><td class="num">214,187</td><td class="num">2,500</td><td class="num">132 MB</td><td class="num">249,705</td><td class="num">36,220</td><td class="num">235 MB</td></tr>
+        <tr><th scope="row">CISSP</th><td>Certified Information Systems Security Professional</td><td>2027</td><td>Expert</td><td class="num">413,688</td><td class="num">68,225</td><td class="num">332 MB</td><td class="num">224,133</td><td class="num">105,241</td><td class="num">265 MB</td></tr>
+        <tr><th scope="row">CSSLP</th><td>Certified Secure Software Lifecycle Professional</td><td>2023</td><td>Advanced</td><td class="num">248,060</td><td class="num">2,500</td><td class="num">152 MB</td><td class="num">250,018</td><td class="num">38,426</td><td class="num">228 MB</td></tr>
+        <tr><th scope="row">ISSAP</th><td>Information Systems Security Architecture Professional</td><td>2025</td><td>Expert</td><td class="num">242,863</td><td class="num">2,500</td><td class="num">155 MB</td><td class="num">250,608</td><td class="num">59,055</td><td class="num">253 MB</td></tr>
+        <tr><th scope="row">ISSEP</th><td>Information Systems Security Engineering Professional</td><td>2025</td><td>Expert</td><td class="num">378,217</td><td class="num">2,500</td><td class="num">233 MB</td><td class="num">250,299</td><td class="num">41,575</td><td class="num">228 MB</td></tr>
+        <tr><th scope="row">ISSMP</th><td>Information Systems Security Management Professional</td><td>2025</td><td>Expert</td><td class="num">333,654</td><td class="num">2,500</td><td class="num">200 MB</td><td class="num">251,140</td><td class="num">41,857</td><td class="num">229 MB</td></tr>
+        <tr><th scope="row">SSCP</th><td>Systems Security Certified Practitioner</td><td>2025</td><td>Intermediate</td><td class="num">360,267</td><td class="num">2,500</td><td class="num">207 MB</td><td class="num">249,248</td><td class="num">38,105</td><td class="num">212 MB</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="4">ISC2 total</th><td class="num">3,238,680</td><td class="num">177,308</td><td class="num">2,141 MB</td><td class="num">2,727,658</td><td class="num">559,761</td><td class="num">2,544 MB</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</details>
+
+<div class="table-scroll grand-total" tabindex="0" role="region" aria-label="Examulator totals by certifying body, scrollable table">
+  <table>
+    <caption>All certifying bodies</caption>
+    <thead>
+      <tr>
+        <th scope="col" rowspan="2">Certifying body</th>
+        <th scope="col" rowspan="2" class="num">Exams</th>
+        <th scope="colgroup" colspan="3" class="gen">Examulator (Gen 2)</th>
+        <th scope="colgroup" colspan="3" class="gen">Examulator&sup3; (Gen 3)</th>
+      </tr>
+      <tr>
+        <th scope="col" class="num">Questions</th>
+        <th scope="col" class="num">Beta</th>
+        <th scope="col" class="num">Pool size</th>
+        <th scope="col" class="num">Questions</th>
+        <th scope="col" class="num">Beta</th>
+        <th scope="col" class="num">Pool size</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">ISACA</th><td class="num">9</td><td class="num">2,221,410</td><td class="num">158,371</td><td class="num">1,598 MB</td><td class="num">2,222,430</td><td class="num">158,372</td><td class="num">1,629 MB</td></tr>
+      <tr><th scope="row">ISC2</th><td class="num">11</td><td class="num">3,238,680</td><td class="num">177,308</td><td class="num">2,141 MB</td><td class="num">2,727,658</td><td class="num">559,761</td><td class="num">2,544 MB</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><th scope="row">All 20 exams</th><td class="num">20</td><td class="num">5,460,090</td><td class="num">335,679</td><td class="num">3,738 MB</td><td class="num">4,950,088</td><td class="num">718,133</td><td class="num">4,174 MB</td></tr>
+    </tfoot>
+  </table>
+</div>
+
+<script>
+  // Expand / collapse all. Without scripting the buttons stay hidden and each
+  // section still opens and closes on its own (native <details>).
+  (function () {
+    document.documentElement.className += ' js';
+    var sections = document.querySelectorAll('details.agency');
+    document.querySelectorAll('.stats-controls button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('data-action') === 'expand';
+        sections.forEach(function (d) { d.open = open; });
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
